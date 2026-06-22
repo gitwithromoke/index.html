@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏦 RB Bank App</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#eef3ff;
+}
+
+/* LOGIN */
+.login{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+gap:10px;
+background:linear-gradient(135deg,#002f87,#00aaff);
+color:white;
+}
+
+.login input{
+padding:12px;
+border:none;
+border-radius:10px;
+text-align:center;
+font-size:18px;
+}
+
+.login button{
+padding:12px 25px;
+border:none;
+border-radius:10px;
+background:white;
+color:#002f87;
+font-weight:bold;
+cursor:pointer;
+}
+
+.hidden{display:none;}
+
+/* HEADER */
+header{
+background:#002f87;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+.logo{
+font-size:25px;
+font-weight:bold;
+}
+
+/* BALANCE */
+.balance-card{
+background:white;
+width:90%;
+max-width:400px;
+margin:20px auto;
+padding:20px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,.15);
+}
+
+.balance-card h2{
+color:#002f87;
+}
+
+/* CARD FLIP */
+.card{
+width:100%;
+height:120px;
+margin-top:15px;
+perspective:1000px;
+}
+
+.card-inner{
+width:100%;
+height:100%;
+transition:transform 0.8s;
+transform-style:preserve-3d;
+position:relative;
+}
+
+.card:hover .card-inner{
+transform:rotateY(180deg);
+}
+
+.card-front, .card-back{
+position:absolute;
+width:100%;
+height:100%;
+backface-visibility:hidden;
+border-radius:15px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.card-front{
+background:linear-gradient(135deg,#002f87,#001a4d);
+}
+
+.card-back{
+background:#111;
+transform:rotateY(180deg);
+}
+
+/* ACTIONS */
+.actions{
+display:flex;
+justify-content:center;
+gap:10px;
+flex-wrap:wrap;
+margin:20px;
+}
+
+.actions button{
+padding:12px 18px;
+border:none;
+background:#002f87;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* HISTORY */
+.history{
+width:90%;
+max-width:500px;
+margin:auto;
+background:white;
+padding:15px;
+border-radius:15px;
+}
+
+.history li{
+list-style:none;
+padding:8px;
+margin:5px 0;
+background:#f3f6ff;
+border-radius:8px;
+}
+
+/* TOAST */
+#toast{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#002f87;
+color:white;
+padding:12px 20px;
+border-radius:10px;
+opacity:0;
+transition:0.5s;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login">
+    <h2>🏦 RB Bank</h2>
+    <p>Enter your 4-digit PIN</p>
+    <input type="password" id="pinInput" maxlength="4" placeholder="****">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+<header>
+    <div class="logo">🏦 RB Bank</div>
+</header>
+
+<div class="balance-card">
+    <h3>Available Balance</h3>
+    <h2 id="balance">₦250,000</h2>
+
+    <div class="card">
+        <div class="card-inner">
+            <div class="card-front">
+                <h4>RB BANK</h4>
+                <p>**** **** **** 3456</p>
+            </div>
+            <div class="card-back">
+                <p>CVV: 123</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="actions">
+    <button onclick="transferMoney()">Transfer</button>
+    <button onclick="fundAccount()">Fund</button>
+    <button onclick="withdrawMoney()">Withdraw</button>
+</div>
+
+<div class="history">
+    <h3>Transactions</h3>
+    <ul id="historyList"></ul>
+</div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+let balance = 250000;
+
+function showToast(msg){
+let toast = document.getElementById("toast");
+toast.innerText = msg;
+toast.style.opacity = 1;
+
+setTimeout(()=>{
+toast.style.opacity = 0;
+},2000);
+}
+
+/* LOGIN */
+function login(){
+let pin = document.getElementById("pinInput").value;
+
+if(pin === "1234"){
+document.getElementById("loginScreen").style.display = "none";
+document.getElementById("app").classList.remove("hidden");
+showToast("Welcome to RB Bank");
+}else{
+showToast("Wrong PIN");
+}
+}
+
+/* BALANCE */
+function updateBalance(){
+document.getElementById("balance").innerText =
+"₦" + balance.toLocaleString();
+}
+
+function addHistory(text){
+let li = document.createElement("li");
+li.innerText = text;
+document.getElementById("historyList").prepend(li);
+}
+
+/* TRANSFER */
+function transferMoney(){
+let name = prompt("Recipient Name");
+if(!name) return;
+
+let amount = Number(prompt("Amount"));
+
+if(amount > 0 && amount <= balance){
+balance -= amount;
+updateBalance();
+addHistory("Transfer → " + name + " ₦" + amount);
+showToast("Transfer Successful ✔");
+}else{
+showToast("Insufficient Balance");
+}
+}
+
+/* FUND */
+function fundAccount(){
+let amount = Number(prompt("Amount"));
+
+if(amount > 0){
+balance += amount;
+updateBalance();
+addHistory("Fund +₦" + amount);
+showToast("Account Funded");
+}
+}
+
+/* WITHDRAW */
+function withdrawMoney(){
+let amount = Number(prompt("Amount"));
+
+if(amount > 0 && amount <= balance){
+balance -= amount;
+updateBalance();
+addHistory("Withdraw -₦" + amount);
+showToast("Withdrawal Successful");
+}else{
+showToast("Insufficient Balance");
+}
+}
+
+updateBalance();
+</script>
+
+</body>
+</html> 
